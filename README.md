@@ -1,8 +1,6 @@
 # STIHL iMOW
 
-Robots tondeuses STIHL
-
-_Intégration STIHL iMOW pour Gladys Assistant._
+Monitor and control your STIHL iMOW robotic mowers from Gladys, through the STIHL cloud (battery, state, start / return to dock, scene triggers and actions, dashboard widget).
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
