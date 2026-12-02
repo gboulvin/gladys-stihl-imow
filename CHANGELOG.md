@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - STIHL iMOW integration: sign in with the STIHL account (cloud), discover the mowers, read their battery and status, start mowing or send them back to the dock from the "Mowing" switch.
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the Open-Meteo example and their tests from the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-stihl-imow/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-stihl-imow/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-stihl-imow/releases/tag/v1.1.0
