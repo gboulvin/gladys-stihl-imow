@@ -3,177 +3,412 @@
   "type": "device",
   "name": "STIHL iMOW",
   "description": {
-    "en": "Robots tondeuses STIHL",
-    "fr": "Intégration STIHL iMOW pour Gladys Assistant.",
-    "de": "STIHL iMOW-Integration für Gladys Assistant.",
-    "es": "Integración de STIHL iMOW para Gladys Assistant."
+    "en": "Monitor and control your STIHL iMOW robotic mowers",
+    "fr": "Pilotez vos robots tondeuses STIHL iMOW",
+    "de": "STIHL iMOW Mähroboter steuern und überwachen",
+    "es": "Controla y supervisa tus robots STIHL iMOW"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-stihl-imow:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-stihl-imow/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "STIHL account",
+        "fr": "Compte STIHL",
+        "de": "STIHL-Konto",
+        "es": "Cuenta STIHL"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Sign in with the account you use in the STIHL iMOW app. The integration talks to the STIHL cloud: the mowers need an internet connection.",
+        "fr": "Connectez-vous avec le compte de l'application STIHL iMOW. L'intégration passe par le cloud STIHL : les tondeuses doivent avoir accès à internet.",
+        "de": "Melde dich mit dem Konto der STIHL iMOW-App an. Die Integration nutzt die STIHL-Cloud: Die Mähroboter benötigen Internet.",
+        "es": "Inicia sesión con la cuenta de la app STIHL iMOW. La integración usa la nube de STIHL: los cortacéspedes necesitan internet."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "key": "email",
+      "type": "string",
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      }
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "password",
+      "type": "secret",
+      "required": true,
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      }
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
       "required": false,
       "default": 300,
       "min": 60,
-      "max": 3600
+      "max": 3600,
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often the STIHL cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud STIHL, en secondes (une minute minimum).",
+        "de": "Wie oft die STIHL-Cloud abgefragt wird, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se lee la nube de STIHL, en segundos (mínimo un minuto)."
+      }
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "mowing_started",
+      "label": {
+        "en": "Mowing started",
+        "fr": "Tonte démarrée",
+        "de": "Mähen gestartet",
+        "es": "Corte iniciado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A mower starts mowing.",
+        "fr": "Une tondeuse commence à tondre.",
+        "de": "Ein Mähroboter beginnt zu mähen.",
+        "es": "Un cortacésped empieza a cortar."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
+          "required": false
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "device_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Mower name",
+            "fr": "Nom de la tondeuse",
+            "de": "Name des Mähroboters",
+            "es": "Nombre del cortacésped"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mower_docked",
+      "label": {
+        "en": "Mower back at its dock",
+        "fr": "Tondeuse revenue à la base",
+        "de": "Mähroboter in der Station",
+        "es": "Cortacésped en su base"
+      },
+      "description": {
+        "en": "A mower is back at its charging dock.",
+        "fr": "Une tondeuse est revenue à sa base de charge.",
+        "de": "Ein Mähroboter ist zur Ladestation zurückgekehrt.",
+        "es": "Un cortacésped ha vuelto a su base de carga."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Mower name",
+            "fr": "Nom de la tondeuse",
+            "de": "Name des Mähroboters",
+            "es": "Nombre del cortacésped"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mower_error",
+      "label": {
+        "en": "Mower error",
+        "fr": "Erreur de la tondeuse",
+        "de": "Fehler des Mähroboters",
+        "es": "Error del cortacésped"
+      },
+      "description": {
+        "en": "A mower reports an error.",
+        "fr": "Une tondeuse signale une erreur.",
+        "de": "Ein Mähroboter meldet einen Fehler.",
+        "es": "Un cortacésped informa de un error."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Mower name",
+            "fr": "Nom de la tondeuse",
+            "de": "Name des Mähroboters",
+            "es": "Nombre del cortacésped"
+          }
+        },
+        {
+          "key": "error_code",
+          "type": "string",
+          "label": {
+            "en": "Error code",
+            "fr": "Code d'erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        }
+      ]
+    },
+    {
+      "key": "battery_low",
+      "label": {
+        "en": "Battery low",
+        "fr": "Batterie faible",
+        "de": "Akku schwach",
+        "es": "Batería baja"
+      },
+      "description": {
+        "en": "A mower battery drops to 20 % or less.",
+        "fr": "La batterie d'une tondeuse passe à 20 % ou moins.",
+        "de": "Der Akku eines Mähroboters fällt auf 20 % oder weniger.",
+        "es": "La batería de un cortacésped baja al 20 % o menos."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Mower name",
+            "fr": "Nom de la tondeuse",
+            "de": "Name des Mähroboters",
+            "es": "Nombre del cortacésped"
+          }
+        },
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "start_mowing",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Start mowing",
+        "fr": "Démarrer la tonte",
+        "de": "Mähen starten",
+        "es": "Iniciar el corte"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Send a mower out to mow.",
+        "fr": "Envoie une tondeuse tondre.",
+        "de": "Schickt einen Mähroboter mähen.",
+        "es": "Envía un cortacésped a cortar."
+      },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "return_to_dock",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Return to dock",
+        "fr": "Retourner à la base",
+        "de": "Zur Station zurückkehren",
+        "es": "Volver a la base"
+      },
+      "description": {
+        "en": "Send a mower back to its charging dock.",
+        "fr": "Renvoie une tondeuse à sa base de charge.",
+        "de": "Schickt einen Mähroboter zur Ladestation.",
+        "es": "Envía un cortacésped a su base de carga."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mähroboter",
+            "es": "Cortacésped"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh",
+      "timeout_seconds": 60,
+      "label": {
+        "en": "Refresh the mowers",
+        "fr": "Rafraîchir les tondeuses",
+        "de": "Mähroboter aktualisieren",
+        "es": "Actualizar los cortacéspedes"
+      },
+      "description": {
+        "en": "Read the STIHL cloud now.",
+        "fr": "Lit le cloud STIHL maintenant.",
+        "de": "Liest die STIHL-Cloud jetzt aus.",
+        "es": "Lee la nube de STIHL ahora."
+      },
+      "outputs": [
+        {
+          "key": "mowers",
+          "type": "number",
+          "label": {
+            "en": "Mowers found",
+            "fr": "Tondeuses trouvées",
+            "de": "Gefundene Mähroboter",
+            "es": "Cortacéspedes encontrados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "mowers",
+      "label": {
+        "en": "Mowers",
+        "fr": "Tondeuses",
+        "de": "Mähroboter",
+        "es": "Cortacéspedes"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Battery and state of each mower, with a return-to-dock button.",
+        "fr": "Batterie et état de chaque tondeuse, avec un bouton de retour à la base.",
+        "de": "Akku und Status jedes Mähroboters, mit Knopf zur Rückkehr in die Station.",
+        "es": "Batería y estado de cada cortacésped, con botón para volver a la base."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30
     }
   ]
 }

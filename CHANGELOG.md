@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the STIHL iMOW integration, created from the Gladys JavaScript template.
+- STIHL iMOW integration: sign in with the STIHL account (cloud), discover the mowers, read their battery and status, start mowing or send them back to the dock from the "Mowing" switch.
+- Scene triggers (mowing started, back at the dock, error, battery low), scene actions (start mowing, return to dock, refresh) and a "Mowers" dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish.
+
+### Changed
+
+- Checked the SDK: `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
+
+### Removed
+
+- The demo devices, the Open-Meteo example and their tests from the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-stihl-imow/commits/main

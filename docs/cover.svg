@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#f37021"/>
+  <rect y="360" width="800" height="174" fill="#3f8f3a"/>
+  <g stroke="#2f7a2c" stroke-width="6" stroke-linecap="round">
+    <path d="M40 534v-60M90 534v-45M150 534v-70M230 534v-50M560 534v-65M640 534v-50M710 534v-70M770 534v-45"/>
+  </g>
+  <text x="400" y="130" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="bold" fill="#ffffff">STIHL iMOW</text>
+  <text x="400" y="190" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#ffffff">Robotic mowers</text>
+  <g transform="translate(400 330)">
+    <ellipse cx="0" cy="62" rx="150" ry="14" fill="#000" opacity="0.2"/>
+    <path d="M-150 40 Q-150 -40 -60 -50 L70 -50 Q150 -40 150 40 Z" fill="#ffffff"/>
+    <path d="M-110 30 Q-110 -20 -50 -28 L50 -28 Q110 -20 110 30 Z" fill="#f37021"/>
+    <circle cx="0" cy="-8" r="14" fill="#ffffff"/>
+    <circle cx="-95" cy="52" r="26" fill="#2b2b2b"/><circle cx="-95" cy="52" r="10" fill="#9a9a9a"/>
+    <circle cx="95" cy="52" r="26" fill="#2b2b2b"/><circle cx="95" cy="52" r="10" fill="#9a9a9a"/>
+  </g>
+</svg>
