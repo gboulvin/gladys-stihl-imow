@@ -145,3 +145,13 @@ test('an API error surfaces its status', async () => {
   const client = new ImowClient({ email: 'a', password: 'b' }, { fetchFn });
   await assert.rejects(client.listMowers(), (err) => err.status === 500);
 });
+
+test('every request carries a deadline', async () => {
+  const fetchFn = fakeFetch([...loginHandlers(), ['/mowers/', { reply: () => json([]) }]]);
+  const client = new ImowClient({ email: 'a@b.c', password: 'pw' }, { fetchFn });
+  await client.listMowers();
+  assert.ok(fetchFn.calls.length >= 3);
+  for (const call of fetchFn.calls) {
+    assert.ok(call.options.signal instanceof AbortSignal);
+  }
+});
