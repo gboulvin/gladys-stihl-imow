@@ -14,6 +14,10 @@ export const API_URL = 'https://api.imow.stihl.com';
 const APP_URL = 'https://app.imow.stihl.com';
 const CLIENT_ID = '9526273B-1477-47C6-801C-4356F58EF883';
 
+// `fetch` alone waits up to 5 minutes for a silent server: every request
+// gives up after this delay.
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 // Action names of POST /mower-actions/.
 export const MOWER_ACTIONS = {
   START_MOWING: 'startMowing',
@@ -89,12 +93,17 @@ export class ImowClient {
     this.expiresAt = 0;
   }
 
+  /** Every HTTP exchange, with its deadline. */
+  call(url, init = {}) {
+    return this.fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  }
+
   /** Form login: CSRF page, credentials, then the token in a redirect fragment. */
   async login() {
     const redirect = encodeURIComponent(
       `${OAUTH_URL}/authorization/?clientId=${CLIENT_ID}&redirectUrl=${APP_URL}/authentication/success/&responseType=token`,
     );
-    const page = await this.fetch(
+    const page = await this.call(
       `${OAUTH_URL}/authentication/?lang=en_GB&authorizationRedirectUrl=${redirect}`,
     );
     if (!page.ok) throw new ImowError(`Login page unavailable (${page.status})`, page.status);
@@ -112,7 +121,7 @@ export class ImowClient {
       'csrf-token': csrf,
       requestId,
     });
-    let res = await this.fetch(`${OAUTH_URL}/authentication/authenticate/?lang=en_GB`, {
+    let res = await this.call(`${OAUTH_URL}/authentication/authenticate/?lang=en_GB`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
@@ -130,7 +139,7 @@ export class ImowClient {
         this.expiresAt = Date.now() + expires * 1000;
         return;
       }
-      res = await this.fetch(new URL(location, OAUTH_URL).href, { redirect: 'manual' });
+      res = await this.call(new URL(location, OAUTH_URL).href, { redirect: 'manual' });
     }
     throw new ImowError('Login refused: check the e-mail and the password', 401);
   }
@@ -143,7 +152,7 @@ export class ImowClient {
   async request(path, options = {}) {
     await this.ensureToken();
     const send = () =>
-      this.fetch(`${API_URL}${path}`, {
+      this.call(`${API_URL}${path}`, {
         ...options,
         headers: {
           Accept: 'application/json',
